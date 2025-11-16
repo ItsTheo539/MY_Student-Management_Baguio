@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="w3-row-padding">
+
+    <!-- Student Information Form -->
+    <div class="w3-third">
+        <div class="w3-card-4 w3-container w3-padding">
+            <fieldset>
+                <legend><b>STUDENT INFORMATION</b></legend>
+                <form method="POST" action="/save_student" id="studentForm">
+                    <input type="hidden" name="action" value="ADD" id="formAction">
+
+                    <center>
+                        <img src="{{url_for('static', filename='image/account.jpg')}}" id="accountImage" style="cursor:pointer;">
+                        <input type="file" name="photo" id="photoInput" style="display:none;">
+                    </center>
+
+                    <p>
+                        <label><b>IDNO</b></label>
+                        <input type="number" name="idno" id="idno" class="w3-input w3-border" placeholder="Enter ID">
+                    </p>
+                    <p>
+                        <label><b>LASTNAME</b></label>
+                        <input type="text" name="lastname" id="lastname" class="w3-input w3-border" placeholder="Enter Last Name">
+                    </p>
+                    <p>
+                        <label><b>FIRSTNAME</b></label>
+                        <input type="text" name="firstname" id="firstname" class="w3-input w3-border" placeholder="Enter First Name">
+                    </p>
+                    <p>
+                        <label><b>COURSE</b></label>
+                        <select name="course" id="course" class="w3-input w3-border">
+                            <option value='bsit'>INFORMATION TECHNOLOGY</option>
+                            <option value='bscs'>COMPUTER SCIENCE</option>
+                            <option value='bsce'>COMPUTER ENGINEERING</option>
+                            <option value='bshm'>HOSPITALITY MANAGEMENT</option>
+                            <option value='bscj'>CRIMINAL JUSTICE</option>
+                        </select>
+                    </p>
+                    <p>
+                        <label><b>LEVEL</b></label>
+                        <select name="level" id="level" class="w3-input w3-border">
+                            <option value='1'>FIRST YEAR</option>
+                            <option value='2'>SECOND YEAR</option>
+                            <option value='3'>THIRD YEAR</option>
+                            <option value='4'>FOURTH YEAR</option>
+                        </select>
+                    </p>
+
+                    <p class="w3-right">
+                        <input type="submit" value="SAVE" class="w3-button w3-blue">
+                        <input type="reset" value="CANCEL" class="w3-button w3-green">
+                    </p>
+                </form>
+            </fieldset>
+        </div>  
+    </div>
+
+    <!-- Student List Table -->
+    <div class="w3-twothird w3-container">
+        <table class="w3-table-all w3-card-4">
+            <tr>
+                <th>IDNO</th>
+                <th class="w3-hide-small w3-hide-medium">LASTNAME</th>
+                <th class="w3-hide-small w3-hide-medium">FIRSTNAME</th>
+                <th class="w3-hide-large">Name</th>
+                <th class="w3-hide-small w3-hide-medium">COURSE</th>
+                <th class="w3-hide-small w3-hide-medium">LEVEL</th>
+                <th class="w3-hide-large">COURSE & LEVEL</th>
+                <th>ACTION</th>
+            </tr>
+            {% for student in studentlist %}
+            <tr>
+                <td>{{student['idno']}}</td>
+                <td class="w3-hide-small w3-hide-medium">{{student['lastname'].upper()}}</td>
+                <td class="w3-hide-small w3-hide-medium">{{student['firstname'].upper()}}</td>
+                <td class="w3-hide-large">{{student['lastname'].upper()}}, {{student['firstname'].upper()}}</td>
+                <td class="w3-hide-small w3-hide-medium">{{student['course'].upper()}}</td>
+                <td class="w3-hide-small w3-hide-medium">{{student['level']}}</td>
+                <td class="w3-hide-large">{{student['course'].upper()}}-{{student['level']}}</td>
+                <td>
+                    <button type="button" onclick="editStudent('{{student['idno']}}','{{student['lastname']}}','{{student['firstname']}}','{{student['course']}}','{{student['level']}}')">&#128393;</button>
+                    <a href="/delete_student/{{student['idno']}}"><button>&#128465;</button></a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+<script>
+    // Make account image clickable
+    const accountImage = document.getElementById('accountImage');
+    const photoInput = document.getElementById('photoInput');
+    accountImage.addEventListener('click', () => photoInput.click());
+
+    // Autofill form for editing
+    function editStudent(idno, lastname, firstname, course, level) {
+        document.getElementById('idno').value = idno;
+        document.getElementById('lastname').value = lastname;
+        document.getElementById('firstname').value = firstname;
+        document.getElementById('course').value = course;
+        document.getElementById('level').value = level;
+        document.getElementById('formAction').value = "UPDATE";
+    }
+
+    // ✅ Client-side validation for all prompts
+    const existingIds = {{ studentlist | map(attribute='idno') | list | safe }};
+    const form = document.getElementById('studentForm');
+
+    form.addEventListener('submit', function(e) {
+        const idno = document.getElementById('idno').value.trim();
+        const lastname = document.getElementById('lastname').value.trim();
+        const firstname = document.getElementById('firstname').value.trim();
+        const course = document.getElementById('course').value;
+        const level = document.getElementById('level').value;
+        const action = document.getElementById('formAction').value;
+
+        // 1️⃣ Check empty fields
+        if(!idno || !lastname || !firstname || !course || !level){
+            alert("All fields are required!");
+            e.preventDefault();
+            return;
+        }
+
+        // 2️⃣ Check duplicate ID only when adding
+        if(action === "ADD" && existingIds.includes(idno)){
+            alert("This ID already exists! Please enter a unique ID.");
+            e.preventDefault();
+            return;
+        }
+    });
+</script>
+{% endblock %}
