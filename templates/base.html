@@ -1,22 +1,47 @@
-<!DOCTYPE html>
-<html>
-    <head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="ie-edge">
-		<meta name="viewport" content="width=device-width,initial-scale=1.0">
-	    <link rel="stylesheet" href="{{ url_for('static',filename='css/w3.css')}}">
-		<title>Student Management v1.0</title>
-	</head>
-	<body>
-		<div class="w3-bar w3-container w3-indigo"style="position:sticky;top:0">
-			<h4>Student Management v1.0</h4>
-		</div>
-		<div class="w3-container w3-padding">
-			{% block content %}
-			{% endblock %}
-		</div>
-		<center>
-			&copy; Theodore Jave R. Baguio, 2025
-		</center>
-	</body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Student Management</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <style>
+    img#accountImage { 
+        width: 140px; 
+        height: 140px; 
+        object-fit: cover; 
+        border-radius: 8px; 
+    }
+
+    header {
+        background-color: #2196F3; /* Blue header */
+        color: white;
+        padding: 20px;
+        border-bottom: 3px solid #0b74d1;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    body {
+        margin: 0;
+    }
+
+    .content-container {
+        padding-top: 10px;
+    }
+  </style>
+</head>
+<body class="w3-light-grey">
+
+  <!-- Sticky Header -->
+  <header>
+    <h2>Student Management</h2>
+  </header>
+
+  <div class="w3-container content-container">
+    {% block content %}{% endblock %}
+  </div>
+
+</body>
 </html>

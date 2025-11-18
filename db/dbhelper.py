@@ -2,33 +2,32 @@ import sqlite3
 import os
 from sqlite3 import Row
 
-# Absolute path to DB in the same folder as dbhelper.py
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "school.db")
 
 def get_connection():
-    conn = sqlite3.connect(DATABASE)
+    conn = sqlite3.connect(DATABASE, check_same_thread=False)
     conn.row_factory = Row
     return conn
 
-# Initialize database
 def init_db():
-    os.makedirs(BASE_DIR, exist_ok=True)  # Ensure db folder exists
+    os.makedirs(BASE_DIR, exist_ok=True)
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS students (
-            idno TEXT PRIMARY KEY,
-            lastname TEXT NOT NULL,
-            firstname TEXT NOT NULL,
-            course TEXT NOT NULL,
-            level TEXT NOT NULL
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            idno VARCHAR(10) UNIQUE,
+            lastname VARCHAR(25) NOT NULL,
+            firstname VARCHAR(25) NOT NULL,
+            course VARCHAR(10) NOT NULL,
+            level VARCHAR(5) NOT NULL,
+            image VARCHAR(255)
         )
     """)
     conn.commit()
     conn.close()
 
-# Fetch all records sorted by idno
 def getall(table: str):
     conn = get_connection()
     cursor = conn.cursor()
@@ -37,7 +36,6 @@ def getall(table: str):
     conn.close()
     return rows
 
-# Fetch specific record(s)
 def getrecord(table: str, **kwargs):
     keys = list(kwargs.keys())
     vals = list(kwargs.values())
@@ -50,7 +48,6 @@ def getrecord(table: str, **kwargs):
     conn.close()
     return rows
 
-# Add record
 def addrecord(table: str, **kwargs):
     keys = list(kwargs.keys())
     vals = list(kwargs.values())
@@ -64,11 +61,10 @@ def addrecord(table: str, **kwargs):
         conn.commit()
     except sqlite3.IntegrityError:
         conn.close()
-        return False  # ID already exists
+        return False
     conn.close()
     return True
 
-# Update record
 def updaterecord(table: str, **kwargs):
     keys = list(kwargs.keys())
     vals = list(kwargs.values())
@@ -90,7 +86,6 @@ def updaterecord(table: str, **kwargs):
     conn.close()
     return True
 
-# Delete record
 def deleterecord(table: str, **kwargs):
     keys = list(kwargs.keys())
     vals = list(kwargs.values())

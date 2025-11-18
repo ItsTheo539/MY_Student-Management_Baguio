@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: student-management
+    env: python
+    region: singapore
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app"
+    envVars:
+      FLASK_ENV: production
